@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>المحاضرة 1 — مقدمة في هياكل البيانات (C++)</title>
+  <meta name="description" content="مقدمة في هياكل البيانات والخوارزميات باستخدام لغة C++ — عرض تقديمي.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/theme.css">
+</head>
+<body>
+<div class="deck">
+
+  <!-- 1. Title -->
+  <section class="slide title active">
+    <div class="slide-inner">
+      <span class="title-chip">● المحاضرة الأولى</span>
+      <h1>مقدمة في هياكل البيانات</h1>
+      <p class="lead" style="margin-inline:auto">أساسيات تنظيم البيانات وقياس كفاءتها — باستخدام لغة <span class="cpp-badge">C++</span></p>
+      <div class="title-meta">
+        <span>المستوى الثاني</span>
+        <span>هياكل البيانات والخوارزميات</span>
+        <span>Data Structures &amp; Algorithms</span>
+      </div>
+      <p class="kb-hint">للتنقّل: <kbd>◀</kbd> التالي &nbsp;·&nbsp; <kbd>▶</kbd> السابق &nbsp;·&nbsp; <kbd>F</kbd> ملء الشاشة</p>
+    </div>
+  </section>
+
+  <!-- 2. Objectives -->
+  <section class="slide">
+    <div class="slide-inner">
+      <span class="kicker">أهداف المحاضرة</span>
+      <h2>ماذا ستتعلم اليوم؟</h2>
+      <ul class="bullets">
+        <li>مفهوم <strong>هياكل البيانات</strong> (Data Structures) ولماذا هي مهمّة.</li>
+        <li>الفرق بين هيكل البيانات و<strong>الخوارزمية</strong> (Algorithm) والعلاقة بينهما.</li>
+        <li>تصنيف الهياكل: <span class="en">Linear</span> مقابل <span class="en">Non-linear</span>.</li>
+        <li>العمليات الأساسية على أي هيكل بيانات.</li>
+        <li>كيف نقيس الكفاءة عبر <strong>الـ Big-O</strong> (زمن وذاكرة).</li>
+        <li>لماذا نستخدم <strong>C++</strong> في دراسة الهياكل، وما الأدوات التي سنعتمد عليها.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 3. What is a DS -->
+  <section class="slide">
+    <div class="slide-inner">
+      <span class="kicker">التعريف</span>
+      <h2>ما هي هياكل البيانات؟</h2>
+      <div class="two-col">
+        <div>
+          <p style="font-size:1.15rem">هيكل البيانات هو <strong>طريقة منظَّمة لتخزين البيانات في الذاكرة</strong> بحيث يمكن الوصول إليها وتعديلها بكفاءة.</p>
+          <p style="color:var(--ink-soft)">لا يكفي أن نمتلك البيانات؛ المهم <em>كيف</em> نرتّبها. فالترتيب الصحيح يجعل العمليات أسرع وأبسط.</p>
+        </div>
+        <div class="note tip"><span class="tag">تشبيه:</span>
+          <span>تخيّل مكتبة. الكتب هي <strong>البيانات</strong>، وطريقة ترتيبها على الرفوف (حسب الموضوع/الحرف) هي <strong>هيكل البيانات</strong>. ترتيب جيّد = عثور أسرع على الكتاب.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Why -->
+  <section class="slide">
+    <div class="slide-inner">
+      <span class="kicker">الأهمية</span>
+      <h2>لماذا ندرس هياكل البيانات؟</h2>
+      <div class="cards">
+        <div class="card"><div class="ic">⚡</div><h3>الأداء (Performance)</h3><p>الهيكل المناسب يقلّل زمن التنفيذ من ساعات إلى ثوانٍ.</p></div>
+        <div class="card"><div class="ic">🗂️</div><h3>التنظيم (Organization)</h3><p>بيانات مرتّبة = كود أوضح وأسهل في الصيانة.</p></div>
+        <div class="card"><div class="ic">📈</div><h3>القابلية للتوسّع (Scalability)</h3><p>حلول تصمد أمام ملايين العناصر لا عشرات فقط.</p></div>
+        <div class="card"><div class="ic">🔁</div><h3>إعادة الاستخدام (Reusability)</h3><p>هياكل قياسية تُستعمل في آلاف المشاريع حول العالم.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Programs = DS + Algorithms -->
+  <section class="slide">
+    <div class="slide-inner">
+      <span class="kicker">العلاقة الأساسية</span>
+      <h2>البرنامج = هياكل بيانات + خوارزميات</h2>
+      <p class="lead">«Programs = Data Structures + Algorithms» — <span class="en">Niklaus Wirth</span></p>
+      <div class="two-col" style="margin-top:18px">
+        <div class="card"><div class="ic">📦</div><h3>هيكل البيانات (Data Structure)</h3><p><strong>ماذا</strong> نخزّن وكيف نرتّبه في الذاكرة. مثال: مصفوفة، قائمة مترابطة.</p></div>
+        <div class="card"><div class="ic">⚙️</div><h3>الخوارزمية (Algorithm)</h3><p><strong>كيف</strong> نعالج البيانات خطوة بخطوة. مثال: البحث، الترتيب.</p></div>
+      </div>
+      <div class="note" style="margin-top:20px"><span class="tag">الخلاصة:</span><span>الهيكل والخوارزمية وجهان لعملة واحدة — اختيار الهيكل يحدّد كفاءة الخوارزمية الممكنة عليه.</span></div>
+    </div>
+  </section>
+
+  <!-- 6. Classification -->
+  <section class="slide">
+    <div class="slide-inner">
+      <span class="kicker">التصنيف</span>
+      <h2>تصنيف هياكل البيانات</h2>
+      <div class="two-col">
+        <div class="card"><div class="ic">🔢</div><h3>بدائية (Primitive)</h3><p>أنواع أساسية تبني عليها البقية: <span class="en">int, float, char, bool, double</span>.</p></div>
+        <div class="card"><div class="ic">🧱</div><h3>غير بدائية (Non-Primitive)</h3><p>تُبنى من الأنواع البدائية: مصفوفات، قوائم، أشجار، رسوم بيانية.</p></div>
+      </div>
+      <div class="note tip" style="margin-top:20px"><span class="tag">تقسيم آخر:</span>
+        <span><strong>خطية (Linear)</strong> العناصر متتابعة في تسلسل واحد، مقابل <strong>غير خطية (Non-linear)</strong> العناصر مترابطة في أكثر من اتجاه.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Linear -->
+  <section class="slide">
+    <div class="slide-inner">
+      <span class="kicker">الأنواع الخطية</span>
+      <h2>الهياكل الخطية (Linear)</h2>
+      <div class="cards">
+        <div class="card"><div class="ic">▦</div><h3>المصفوفة <span class="en">Array</span></h3><p>عناصر متجاورة في الذاكرة، وصول فوري بالفهرس.</p></div>
+        <div class="card"><div class="ic">🔗</div><h3>القائمة المترابطة <span class="en">Linked List</span></h3><p>عُقد يشير كل منها إلى التالية، إدراج/حذف مرن.</p></div>
+        <div class="card"><div class="ic">🥞</div><h3>المكدّس <span class="en">Stack</span></h3><p>آخر داخل أوّل خارج <span class="en">LIFO</span>.</p></div>
+        <div class="card"><div class="ic">🚶</div><h3>الطابور <span class="en">Queue</span></h3><p>أوّل داخل أوّل خارج <span class="en">FIFO</span>.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Non-linear -->
+  <section class="slide">
+    <div class="slide-inner">
+      <span class="kicker">الأنواع غير الخطية</span>
+      <h2>الهياكل غير الخطية (Non-linear)</h2>
+      <div class="cards">
+        <div class="card"><div class="ic">🌳</div><h3>الشجرة <span class="en">Tree</span></h3><p>هيكل هرمي بجذر وأبناء، مثل شجرة البحث الثنائية.</p></div>
+        <div class="card"><div class="ic">🕸️</div><h3>الرسم البياني <span class="en">Graph</span></h3><p>عُقد وحواف تمثّل شبكات وعلاقات معقّدة.</p></div>
+        <div class="card"><div class="ic">🔑</div><h3>جدول التقطيع <span class="en">Hash Table</span></h3><p>ربط مفتاح بقيمة مع وصول شبه فوري.</p></div>
+        <div class="card"><div class="ic">⛰️</div><h3>الكومة <span class="en">Heap</span></h3><p>شجرة خاصة تُستخدم في طوابير الأولوية.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Operations -->
+  <section class="slide">
+    <div class="slide-inner">
+      <span class="kicker">العمليات</span>
+      <h2>العمليات الأساسية على أي هيكل</h2>
+      <div class="two-col">
+        <ul class="bullets">
+          <li><strong>الوصول (Access)</strong> — قراءة عنصر معيّن.</li>
+          <li><strong>البحث (Search)</strong> — إيجاد عنصر وفق شرط.</li>
+          <li><strong>الإدراج (Insertion)</strong> — إضافة عنصر جديد.</li>
+        </ul>
+        <ul class="bullets">
+          <li><strong>الحذف (Deletion)</strong> — إزالة عنصر موجود.</li>
+          <li><strong>المرور (Traversal)</strong> — زيارة كل العناصر.</li>
+          <li><strong>التحديث (Update)</strong> — تغيير قيمة عنصر.</li>
+        </ul>
+      </div>
+      <div class="note" style="margin-top:18px"><span class="tag">ملاحظة:</span><span>لكل هيكل «تكلفة» مختلفة لهذه العمليات — وهنا يظهر دور الـ <span class="en">Big-O</span>.</span></div>
+    </div>
+  </section>
+
+  <!-- 10. Big-O intro -->
+  <section class="slide">
+    <div class="slide-inner">
+      <span class="kicker">قياس الكفاءة</span>
+      <h2>كيف نقيس كفاءة الهيكل؟</h2>
+      <p class="lead">نستخدم <strong>تدوين الـ Big-O</strong> لوصف كيف ينمو الأداء مع حجم البيانات <span class="en">n</span>.</p>
+      <div class="two-col" style="margin-top:14px">
+        <div class="card"><div class="ic">⏱️</div><h3>التعقيد الزمني <span class="en">Time</span></h3><p>كم عملية يحتاجها التنفيذ مع زيادة عدد العناصر؟</p></div>
+        <div class="card"><div class="ic">💾</div><h3>التعقيد المكاني <span class="en">Space</span></h3><p>كم ذاكرة إضافية يحتاجها الحل؟</p></div>
+      </div>
+      <div class="note tip" style="margin-top:18px"><span class="tag">الفكرة:</span><span>نهتم بالسلوك عند الأحجام الكبيرة (Worst case) لا بالتفاصيل الصغيرة الثابتة.</span></div>
+    </div>
+  </section>
+
+  <!-- 11. Big-O table -->
+  <section class="slide">
+    <div class="slide-inner">
+      <span class="kicker">مرجع سريع</span>
+      <h2>تعقيدات زمنية شائعة</h2>
+      <table class="tbl">
+        <thead><tr><th>الرمز</th><th>الاسم</th><th>مثال</th></tr></thead>
+        <tbody>
+          <tr><td class="big-o o-good">O(1)</td><td>ثابت (Constant)</td><td>الوصول لعنصر بالمصفوفة عبر الفهرس</td></tr>
+          <tr><td class="big-o o-good">O(log n)</td><td>لوغاريتمي (Logarithmic)</td><td>البحث الثنائي (Binary Search)</td></tr>
+          <tr><td class="big-o o-mid">O(n)</td><td>خطي (Linear)</td><td>البحث الخطي / المرور على العناصر</td></tr>
+          <tr><td class="big-o o-mid">O(n log n)</td><td>شبه خطي</td><td>الترتيب الفعّال (Merge / Quick Sort)</td></tr>
+          <tr><td class="big-o o-bad">O(n²)</td><td>تربيعي (Quadratic)</td><td>الترتيب الفقاعي (Bubble Sort)</td></tr>
+          <tr><td class="big-o o-bad">O(2ⁿ)</td><td>أُسّي (Exponential)</td><td>بعض حلول القوة الغاشمة (Brute-force)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 12. Why C++ -->
+  <section class="slide">
+    <div class="slide-inner">
+      <span class="kicker">لماذا C++؟</span>
+      <h2>لماذا نستخدم C++ لدراسة الهياكل؟</h2>
+      <div class="cards">
+        <div class="card"><div class="ic">🎛️</div><h3>تحكّم بالذاكرة</h3><p>المؤشرات (Pointers) تُظهر كيف تُخزَّن البيانات فعليًا.</p></div>
+        <div class="card"><div class="ic">🚀</div><h3>أداء عالٍ</h3><p>لغة مُترجَمة قريبة من العتاد، مثالية لقياس الكفاءة.</p></div>
+        <div class="card"><div class="ic">📚</div><h3>مكتبة STL</h3><p>هياكل جاهزة: <span class="en">vector, map, set, stack</span> وغيرها.</p></div>
+        <div class="card"><div class="ic">🏛️</div><h3>معيار أكاديمي</h3><p>لغة معتمدة في المسابقات والجامعات الكبرى.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13. C++ tools -->
+  <section class="slide">
+    <div class="slide-inner">
+      <span class="kicker">أدواتنا في C++</span>
+      <h2>ماذا سنستخدم من C++؟</h2>
+      <table class="tbl">
+        <thead><tr><th>الأداة</th><th>الاستخدام</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">int arr[n]</td><td>المصفوفات ثابتة الحجم — المحاضرة القادمة</td></tr>
+          <tr><td class="mono">int* p</td><td>المؤشرات للوصول المباشر للذاكرة</td></tr>
+          <tr><td class="mono">int&amp; r</td><td>المراجع (References) لتمرير البيانات بكفاءة</td></tr>
+          <tr><td class="mono">struct / class</td><td>بناء هياكل مخصّصة كالعُقد (Nodes)</td></tr>
+          <tr><td class="mono">std::vector</td><td>مصفوفة ديناميكية من STL</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 14. Welcome code -->
+  <section class="slide">
+    <div class="slide-inner">
+      <span class="kicker">مثال ترحيبي</span>
+      <h2>أول تعامل مع هيكل بيانات</h2>
+      <div class="code" data-cap="welcome.cpp — مرور (Traversal) على مصفوفة وحساب المجموع">
+        <script type="text/plain">
+#include <iostream>
+using namespace std;
+
+int main() {
+    int scores[5] = {90, 75, 88, 62, 100};  // مصفوفة من 5 درجات
+    int sum = 0;
+
+    for (int i = 0; i < 5; i++) {
+        sum += scores[i];                     // زيارة كل عنصر — Traversal
+    }
+
+    double avg = sum / 5.0;
+    cout << "Sum = " << sum << ", Avg = " << avg << endl;
+    return 0;   // الناتج: Sum = 415, Avg = 83
+}
+        </script>
+      </div>
+      <div class="note tip"><span class="tag">لاحظ:</span><span>المرور على كل العناصر تكلفته <span class="big-o">O(n)</span> — يكبر خطيًا مع حجم المصفوفة.</span></div>
+    </div>
+  </section>
+
+  <!-- 15. Roadmap -->
+  <section class="slide">
+    <div class="slide-inner">
+      <span class="kicker">خارطة الطريق</span>
+      <h2>مسار المقرّر</h2>
+      <ol class="steps">
+        <li><strong>المصفوفات (Arrays)</strong> والعمليات عليها ← المحاضرة القادمة</li>
+        <li><strong>القوائم المترابطة (Linked Lists)</strong></li>
+        <li><strong>المكدّسات والطوابير (Stacks &amp; Queues)</strong></li>
+        <li><strong>الأشجار (Trees)</strong> وأشجار البحث</li>
+        <li><strong>جداول التقطيع والرسوم البيانية (Hashing &amp; Graphs)</strong></li>
+        <li><strong>الخوارزميات:</strong> البحث والترتيب وتحليل التعقيد</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 16. Summary -->
+  <section class="slide title">
+    <div class="slide-inner">
+      <span class="title-chip">✔ ملخّص المحاضرة</span>
+      <h2>خلاصة سريعة</h2>
+      <ul class="bullets" style="text-align:start; max-width:640px; margin-inline:auto">
+        <li>هيكل البيانات = طريقة منظَّمة لتخزين البيانات بكفاءة.</li>
+        <li>البرنامج = هياكل بيانات + خوارزميات.</li>
+        <li>الهياكل: خطية وغير خطية، بعمليات أساسية مشتركة.</li>
+        <li>نقيس الكفاءة بالـ <span class="en">Big-O</span> (زمن وذاكرة).</li>
+      </ul>
+      <p class="lead" style="margin:26px auto 0">التالي: <strong>المصفوفات والعمليات عليها</strong> 📦</p>
+    </div>
+  </section>
+
+</div>
+
+<nav class="navbar">
+  <div class="brand"><span class="mark">DS</span><span class="txt">هياكل البيانات · C++</span></div>
+  <button class="btn" data-nav="prev">السابق <span class="chev">›</span></button>
+  <div class="progress"><i></i></div>
+  <div class="counter">1 / 16</div>
+  <button class="btn primary" data-nav="next"><span class="chev">‹</span> التالي</button>
+  <button class="btn icon" data-nav="fs" title="ملء الشاشة (F)">⛶</button>
+</nav>
+
+<script src="assets/slides.js"></script>
+</body>
+</html>

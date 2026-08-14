@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>المحاضرة 2 — المصفوفات والعمليات عليها (C++)</title>
+  <meta name="description" content="المصفوفات (Arrays) في C++: التمثيل في الذاكرة والعمليات وتحليل التعقيد.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/theme.css">
+</head>
+<body>
+<div class="deck">
+
+  <!-- 1. Title -->
+  <section class="slide title active">
+    <div class="slide-inner">
+      <span class="title-chip">● المحاضرة الثانية</span>
+      <h1>المصفوفات والعمليات عليها</h1>
+      <p class="lead" style="margin-inline:auto">أول هيكل بيانات خطّي: التخزين في الذاكرة والعمليات وتحليلها في <span class="cpp-badge">C++</span></p>
+      <div class="title-meta">
+        <span>Arrays</span>
+        <span>هياكل البيانات — المستوى الثاني</span>
+      </div>
+      <p class="kb-hint">للتنقّل: <kbd>◀</kbd> التالي &nbsp;·&nbsp; <kbd>▶</kbd> السابق &nbsp;·&nbsp; <kbd>F</kbd> ملء الشاشة</p>
+    </div>
+  </section>
+
+  <!-- 2. Objectives -->
+  <section class="slide">
+    <div class="slide-inner">
+      <span class="kicker">أهداف المحاضرة</span>
+      <h2>ماذا سنغطّي؟</h2>
+      <ul class="bullets">
+        <li>تعريف <strong>المصفوفة</strong> (Array) وكيف تُخزَّن في الذاكرة.</li>
+        <li>إعلان المصفوفات وتهيئتها والوصول لعناصرها في C++.</li>
+        <li>العلاقة بين <strong>المصفوفات والمؤشرات</strong> (Pointers).</li>
+        <li>المصفوفات ثنائية الأبعاد و<span class="en">std::array / std::vector</span>.</li>
+        <li>العمليات: <strong>مرور، إدراج، حذف، بحث، تحديث</strong> مع تحليل التعقيد.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 3. What is an array -->
+  <section class="slide">
+    <div class="slide-inner">
+      <span class="kicker">التعريف</span>
+      <h2>ما هي المصفوفة؟</h2>
+      <p class="lead">مجموعة عناصر من <strong>نفس النوع</strong> مخزَّنة في مواقع <strong>متجاورة</strong> بالذاكرة، ويُشار لكل عنصر عبر <strong>فهرس (Index)</strong>.</p>
+      <div class="array" style="margin-top:22px">
+        <div class="cell"><div class="val">10</div><div class="idx">0</div></div>
+        <div class="cell"><div class="val">20</div><div class="idx">1</div></div>
+        <div class="cell"><div class="val">30</div><div class="idx">2</div></div>
+        <div class="cell"><div class="val">40</div><div class="idx">3</div></div>
+        <div class="cell"><div class="val">50</div><div class="idx">4</div></div>
+      </div>
+      <div class="note tip"><span class="tag">مهم:</span><span>الفهرسة تبدأ من <strong>الصفر</strong> — أول عنصر هو <span class="mono">a[0]</span> وآخر عنصر في مصفوفة بحجم n هو <span class="mono">a[n-1]</span>.</span></div>
+    </div>
+  </section>
+
+  <!-- 4. Memory representation -->
+  <section class="slide">
+    <div class="slide-inner">
+      <span class="kicker">التمثيل في الذاكرة</span>
+      <h2>كيف تُخزَّن المصفوفة؟</h2>
+      <p>العناصر متجاورة، لذا يمكن حساب عنوان أي عنصر <strong>فورًا</strong> — وهذا سرّ الوصول بـ <span class="big-o o-good">O(1)</span>.</p>
+      <div class="array">
+        <div class="cell"><div class="val">10</div><div class="idx">a[0]</div></div>
+        <div class="cell"><div class="val">20</div><div class="idx">a[1]</div></div>
+        <div class="cell"><div class="val">30</div><div class="idx">a[2]</div></div>
+        <div class="cell"><div class="val">40</div><div class="idx">a[3]</div></div>
+        <div class="cell"><div class="val">50</div><div class="idx">a[4]</div></div>
+      </div>
+      <div class="addr-row">
+        <div class="a">1000</div><div class="a">1004</div><div class="a">1008</div><div class="a">1012</div><div class="a">1016</div>
+      </div>
+      <div class="note" style="margin-top:18px"><span class="tag">القانون:</span><span><span class="mono">address(a[i]) = base + i × sizeof(type)</span> — هنا <span class="mono">sizeof(int) = 4</span> بايت.</span></div>
+    </div>
+  </section>
+
+  <!-- 5. Declaration & init -->
+  <section class="slide">
+    <div class="slide-inner">
+      <span class="kicker">في الكود</span>
+      <h2>الإعلان والتهيئة</h2>
+      <div class="code" data-cap="declare.cpp">
+        <script type="text/plain">
+#include <iostream>
+using namespace std;
+
+int main() {
+    int a[5];                          // إعلان: 5 عناصر (قيم غير مهيّأة)
+    int b[5] = {10, 20, 30, 40, 50};   // إعلان + تهيئة كاملة
+    int c[]  = {1, 2, 3};              // الحجم يُستنتج تلقائيًا = 3
+    int d[5] = {0};                    // كل العناصر أصفار
+
+    cout << b[0] << " " << c[2] << endl;  // 10 3
+    return 0;
+}
+        </script>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Access -->
+  <section class="slide">
+    <div class="slide-inner">
+      <span class="kicker">الوصول</span>
+      <h2>الوصول إلى العناصر</h2>
+      <div class="array">
+        <div class="cell"><div class="val">10</div><div class="idx">0</div></div>
+        <div class="cell"><div class="val">20</div><div class="idx">1</div></div>
+        <div class="cell hot"><div class="val">30</div><div class="idx">2</div></div>
+        <div class="cell"><div class="val">40</div><div class="idx">3</div></div>
+        <div class="cell"><div class="val">50</div><div class="idx">4</div></div>
+      </div>
+      <div class="code" data-cap="access.cpp">
+        <script type="text/plain">
+int b[5] = {10, 20, 30, 40, 50};
+
+cout << b[0];   // أول عنصر  -> 10
+cout << b[2];   // الفهرس 2  -> 30
+cout << b[4];   // آخر عنصر  -> 50
+
+// b[5] خارج الحدود (Out of bounds) — سلوك غير محدّد!
+        </script>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Arrays & pointers -->
+  <section class="slide">
+    <div class="slide-inner">
+      <span class="kicker">تحت الغطاء</span>
+      <h2>المصفوفات والمؤشرات</h2>
+      <p>اسم المصفوفة يمثّل <strong>عنوان أول عنصر</strong>، لذا الفهرسة ما هي إلا حساب مؤشرات.</p>
+      <div class="code" data-cap="pointers.cpp">
+        <script type="text/plain">
+int b[5] = {10, 20, 30, 40, 50};
+int* p = b;          // b == &b[0] : عنوان أول عنصر
+
+cout << *p;          // 10   -> b[0]
+cout << *(p + 2);    // 30   -> b[2]
+
+// القاعدة الذهبية:  b[i]  تكافئ  *(b + i)
+        </script>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. 1D vs 2D -->
+  <section class="slide">
+    <div class="slide-inner">
+      <span class="kicker">الأبعاد</span>
+      <h2>أحادية مقابل ثنائية الأبعاد</h2>
+      <div class="code" data-cap="matrix.cpp — مصفوفة ثنائية (2×3) تشبه الجدول">
+        <script type="text/plain">
+int grid[2][3] = {
+    {1, 2, 3},   // الصف 0
+    {4, 5, 6}    // الصف 1
+};
+
+cout << grid[0][2];  // 3   (الصف 0، العمود 2)
+cout << grid[1][0];  // 4   (الصف 1، العمود 0)
+
+// الوصول دائمًا:  grid[row][col]
+        </script>
+      </div>
+      <div class="note tip"><span class="tag">استخدام:</span><span>المصفوفات ثنائية الأبعاد مثالية للجداول، الصور (بكسلات)، ومصفوفات الرياضيات (Matrices).</span></div>
+    </div>
+  </section>
+
+  <!-- 9. STL array/vector -->
+  <section class="slide">
+    <div class="slide-inner">
+      <span class="kicker">مكتبة STL</span>
+      <h2>std::array و std::vector</h2>
+      <div class="code" data-cap="stl.cpp">
+        <script type="text/plain">
+#include <array>
+#include <vector>
+using namespace std;
+
+array<int, 3> a = {1, 2, 3};   // حجم ثابت (Static) يُعرف وقت الترجمة
+vector<int> v = {10, 20};      // حجم ديناميكي (Dynamic) يكبر ويصغر
+
+v.push_back(30);               // إضافة عنصر -> {10, 20, 30}
+cout << v.size();              // 3
+        </script>
+      </div>
+      <div class="note"><span class="tag">القاعدة:</span><span>استخدم <span class="mono">std::vector</span> افتراضيًا في C++ الحديثة؛ فهو مصفوفة ديناميكية آمنة ومرنة.</span></div>
+    </div>
+  </section>
+
+  <!-- 10. Operations overview -->
+  <section class="slide">
+    <div class="slide-inner">
+      <span class="kicker">العمليات</span>
+      <h2>العمليات على المصفوفات</h2>
+      <div class="cards">
+        <div class="card"><div class="ic">🚶</div><h3>المرور <span class="en">Traversal</span></h3><p>زيارة كل العناصر بالترتيب.</p></div>
+        <div class="card"><div class="ic">➕</div><h3>الإدراج <span class="en">Insertion</span></h3><p>إضافة عنصر في موضع معيّن.</p></div>
+        <div class="card"><div class="ic">➖</div><h3>الحذف <span class="en">Deletion</span></h3><p>إزالة عنصر وإزاحة الباقي.</p></div>
+        <div class="card"><div class="ic">🔎</div><h3>البحث <span class="en">Search</span></h3><p>خطي أو ثنائي (للمرتَّبة).</p></div>
+        <div class="card"><div class="ic">✏️</div><h3>التحديث <span class="en">Update</span></h3><p>تغيير قيمة عنصر بالفهرس.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. Traversal -->
+  <section class="slide">
+    <div class="slide-inner">
+      <span class="kicker">العملية 1</span>
+      <h2>المرور (Traversal) — <span class="big-o o-mid">O(n)</span></h2>
+      <div class="code" data-cap="traverse.cpp">
+        <script type="text/plain">
+int b[5] = {10, 20, 30, 40, 50};
+
+for (int i = 0; i < 5; i++) {   // بالفهرس التقليدي
+    cout << b[i] << " ";
+}
+
+for (int x : b) {               // Range-based for (C++11)
+    cout << x << " ";
+}
+        </script>
+      </div>
+      <div class="note"><span class="tag">التعقيد:</span><span>نزور كل عنصر مرّة واحدة ⇐ الزمن <span class="big-o">O(n)</span> والذاكرة الإضافية <span class="big-o">O(1)</span>.</span></div>
+    </div>
+  </section>
+
+  <!-- 12. Insertion -->
+  <section class="slide">
+    <div class="slide-inner">
+      <span class="kicker">العملية 2</span>
+      <h2>الإدراج (Insertion) — <span class="big-o o-mid">O(n)</span></h2>
+      <p style="margin-bottom:6px">لإدراج <strong>99</strong> عند الفهرس 1 نُزيح العناصر لليمين أولًا:</p>
+      <div class="array">
+        <div class="cell"><div class="val">10</div><div class="idx">0</div></div>
+        <div class="cell hot"><div class="val">99</div><div class="idx">1</div></div>
+        <div class="cell"><div class="val">20</div><div class="idx">2</div></div>
+        <div class="cell"><div class="val">30</div><div class="idx">3</div></div>
+        <div class="cell"><div class="val">40</div><div class="idx">4</div></div>
+        <div class="cell"><div class="val">50</div><div class="idx">5</div></div>
+      </div>
+      <div class="code" data-cap="insert.cpp">
+        <script type="text/plain">
+int a[6] = {10, 20, 30, 40, 50};   // n = 5, السعة = 6
+int n = 5, pos = 1, value = 99;
+
+for (int i = n; i > pos; i--)
+    a[i] = a[i - 1];               // إزاحة لليمين
+
+a[pos] = value;                    // وضع القيمة الجديدة
+n++;                               // -> {10, 99, 20, 30, 40, 50}
+        </script>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13. Deletion -->
+  <section class="slide">
+    <div class="slide-inner">
+      <span class="kicker">العملية 3</span>
+      <h2>الحذف (Deletion) — <span class="big-o o-mid">O(n)</span></h2>
+      <p style="margin-bottom:6px">لحذف العنصر عند الفهرس 2 نُزيح ما بعده لليسار:</p>
+      <div class="array">
+        <div class="cell"><div class="val">10</div><div class="idx">0</div></div>
+        <div class="cell"><div class="val">20</div><div class="idx">1</div></div>
+        <div class="cell ghost"><div class="val">30</div><div class="idx">✗</div></div>
+        <div class="cell"><div class="val">40</div><div class="idx">2</div></div>
+        <div class="cell"><div class="val">50</div><div class="idx">3</div></div>
+      </div>
+      <div class="code" data-cap="delete.cpp">
+        <script type="text/plain">
+int a[5] = {10, 20, 30, 40, 50};
+int n = 5, pos = 2;
+
+for (int i = pos; i < n - 1; i++)
+    a[i] = a[i + 1];               // إزاحة لليسار
+
+n--;                               // -> {10, 20, 40, 50}
+        </script>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14. Linear search -->
+  <section class="slide">
+    <div class="slide-inner">
+      <span class="kicker">العملية 4 — أ</span>
+      <h2>البحث الخطي (Linear Search) — <span class="big-o o-mid">O(n)</span></h2>
+      <div class="code" data-cap="linear_search.cpp">
+        <script type="text/plain">
+int linearSearch(int a[], int n, int key) {
+    for (int i = 0; i < n; i++) {
+        if (a[i] == key)
+            return i;          // وُجد — أعد الفهرس
+    }
+    return -1;                 // غير موجود
+}
+        </script>
+      </div>
+      <div class="note"><span class="tag">متى؟</span><span>يعمل على أي مصفوفة (مرتَّبة أو غير مرتَّبة)، لكنه بطيء عند الأحجام الكبيرة.</span></div>
+    </div>
+  </section>
+
+  <!-- 15. Binary search -->
+  <section class="slide">
+    <div class="slide-inner">
+      <span class="kicker">العملية 4 — ب</span>
+      <h2>البحث الثنائي (Binary Search) — <span class="big-o o-good">O(log n)</span></h2>
+      <div class="code" data-cap="binary_search.cpp — يتطلّب مصفوفة مرتَّبة">
+        <script type="text/plain">
+int binarySearch(int a[], int n, int key) {
+    int low = 0, high = n - 1;
+    while (low <= high) {
+        int mid = low + (high - low) / 2;
+        if (a[mid] == key)  return mid;
+        else if (a[mid] < key)  low  = mid + 1;   // النصف الأيمن
+        else                    high = mid - 1;   // النصف الأيسر
+    }
+    return -1;
+}
+        </script>
+      </div>
+      <div class="note warn"><span class="tag">شرط:</span><span>يعمل فقط على مصفوفة <strong>مرتَّبة</strong>؛ يقسم مجال البحث للنصف في كل خطوة.</span></div>
+    </div>
+  </section>
+
+  <!-- 16. Access & Update -->
+  <section class="slide">
+    <div class="slide-inner">
+      <span class="kicker">العملية 5</span>
+      <h2>الوصول والتحديث — <span class="big-o o-good">O(1)</span></h2>
+      <div class="code" data-cap="update.cpp">
+        <script type="text/plain">
+int b[5] = {10, 20, 30, 40, 50};
+
+int x = b[3];     // وصول (Access)  -> 40   ... O(1)
+b[3] = 77;        // تحديث (Update)         ... O(1)
+
+cout << b[3];     // 77
+        </script>
+      </div>
+      <div class="note tip"><span class="tag">لماذا فوري؟</span><span>لأن العنوان يُحسب مباشرة بالمعادلة <span class="mono">base + i × sizeof</span> دون مرور على العناصر.</span></div>
+    </div>
+  </section>
+
+  <!-- 17. Complexity summary -->
+  <section class="slide">
+    <div class="slide-inner">
+      <span class="kicker">الخلاصة العددية</span>
+      <h2>تعقيد عمليات المصفوفة</h2>
+      <table class="tbl">
+        <thead><tr><th>العملية</th><th>التعقيد الزمني</th><th>ملاحظة</th></tr></thead>
+        <tbody>
+          <tr><td>الوصول / التحديث (Access / Update)</td><td class="big-o o-good">O(1)</td><td>عبر الفهرس مباشرة</td></tr>
+          <tr><td>البحث الخطي (Linear Search)</td><td class="big-o o-mid">O(n)</td><td>أي مصفوفة</td></tr>
+          <tr><td>البحث الثنائي (Binary Search)</td><td class="big-o o-good">O(log n)</td><td>مصفوفة مرتَّبة فقط</td></tr>
+          <tr><td>الإدراج في النهاية</td><td class="big-o o-good">O(1)</td><td>عند توفّر سعة</td></tr>
+          <tr><td>الإدراج في موضع (Insertion)</td><td class="big-o o-mid">O(n)</td><td>بسبب الإزاحة</td></tr>
+          <tr><td>الحذف (Deletion)</td><td class="big-o o-mid">O(n)</td><td>بسبب الإزاحة</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 18. Pros / cons -->
+  <section class="slide">
+    <div class="slide-inner">
+      <span class="kicker">الموازنة</span>
+      <h2>مزايا وعيوب المصفوفات</h2>
+      <div class="two-col">
+        <div class="card"><div class="ic">✅</div><h3>المزايا</h3>
+          <ul class="bullets" style="gap:8px;margin-top:6px">
+            <li>وصول فوري <span class="big-o o-good">O(1)</span> بالفهرس.</li>
+            <li>بساطة في الاستخدام والفهم.</li>
+            <li>ذاكرة متجاورة ⇐ صديقة للـ <span class="en">Cache</span>.</li>
+          </ul>
+        </div>
+        <div class="card"><div class="ic">⚠️</div><h3>العيوب</h3>
+          <ul class="bullets" style="gap:8px;margin-top:6px">
+            <li>حجم ثابت (للمصفوفة التقليدية).</li>
+            <li>الإدراج/الحذف مكلف <span class="big-o o-bad">O(n)</span>.</li>
+            <li>هدر للذاكرة إذا حُجز حجم أكبر من الحاجة.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 19. Common mistakes -->
+  <section class="slide">
+    <div class="slide-inner">
+      <span class="kicker">انتبه!</span>
+      <h2>أخطاء شائعة</h2>
+      <div style="display:grid;gap:14px">
+        <div class="note warn"><span class="tag">1</span><span><strong>تجاوز الحدود (Out of bounds):</strong> الوصول لـ <span class="mono">a[n]</span> في مصفوفة بحجم n — سلوك غير محدّد.</span></div>
+        <div class="note warn"><span class="tag">2</span><span><strong>خطأ الإزاحة بواحد (Off-by-one):</strong> استخدام <span class="mono">i &lt;= n</span> بدل <span class="mono">i &lt; n</span>.</span></div>
+        <div class="note warn"><span class="tag">3</span><span><strong>نسيان أن الفهرسة تبدأ من 0:</strong> العنصر الأول هو <span class="mono">a[0]</span> لا <span class="mono">a[1]</span>.</span></div>
+        <div class="note warn"><span class="tag">4</span><span><strong>افتراض تغيّر حجم المصفوفة التقليدية:</strong> لتغيير الحجم استخدم <span class="mono">std::vector</span>.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 20. Exercises -->
+  <section class="slide">
+    <div class="slide-inner">
+      <span class="kicker">تطبيق عملي</span>
+      <h2>تمارين المحاضرة</h2>
+      <ol class="steps">
+        <li>اكتب دالة تُعيد <strong>أكبر عنصر</strong> في مصفوفة أعداد صحيحة.</li>
+        <li>اعكس عناصر مصفوفة <strong>في مكانها</strong> (In-place reverse).</li>
+        <li>أدرج عنصرًا في مصفوفة مرتَّبة مع <strong>الحفاظ على الترتيب</strong>.</li>
+        <li>طبّق <strong>البحث الثنائي</strong> واختبره على مصفوفة مرتَّبة.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 21. Summary -->
+  <section class="slide title">
+    <div class="slide-inner">
+      <span class="title-chip">✔ ملخّص المحاضرة</span>
+      <h2>خلاصة سريعة</h2>
+      <ul class="bullets" style="text-align:start; max-width:660px; margin-inline:auto">
+        <li>المصفوفة: عناصر متجاورة من نفس النوع، فهرستها تبدأ من 0.</li>
+        <li>الوصول/التحديث <span class="big-o o-good">O(1)</span> بفضل التخزين المتجاور.</li>
+        <li>الإدراج والحذف <span class="big-o o-bad">O(n)</span> بسبب الإزاحة.</li>
+        <li>البحث: خطي <span class="big-o">O(n)</span>، وثنائي <span class="big-o o-good">O(log n)</span> للمرتَّبة.</li>
+      </ul>
+      <p class="lead" style="margin:26px auto 0">التالي: <strong>القوائم المترابطة (Linked Lists)</strong> 🔗</p>
+    </div>
+  </section>
+
+</div>
+
+<nav class="navbar">
+  <div class="brand"><span class="mark">DS</span><span class="txt">هياكل البيانات · C++</span></div>
+  <button class="btn" data-nav="prev">السابق <span class="chev">›</span></button>
+  <div class="progress"><i></i></div>
+  <div class="counter">1 / 21</div>
+  <button class="btn primary" data-nav="next"><span class="chev">‹</span> التالي</button>
+  <button class="btn icon" data-nav="fs" title="ملء الشاشة (F)">⛶</button>
+</nav>
+
+<script src="assets/slides.js"></script>
+</body>
+</html>
