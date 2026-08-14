@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>هياكل البيانات في C++ — المحاضرة 1</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/white.css">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --stanford-cardinal: #8C1515;
+      --stanford-dark: #2E2D29;
+      --mit-red: #A31F34;
+      --mit-gray: #8A8B8C;
+      --cisco-blue: #049FD9;
+      --navy: #003262;
+      --gold: #BFA181;
+      --code-bg: #1e1e2e;
+      --slide-bg: #fafafa;
+    }
+
+    .reveal {
+      font-family: 'IBM Plex Sans Arabic', 'Source Serif 4', Georgia, serif;
+      color: var(--stanford-dark);
+    }
+
+    .reveal .slides {
+      text-align: right;
+    }
+
+    .reveal .slides section {
+      text-align: right;
+    }
+
+    .reveal h1, .reveal h2, .reveal h3 {
+      font-family: 'IBM Plex Sans Arabic', 'Source Serif 4', Georgia, serif;
+      font-weight: 700;
+      color: var(--navy);
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .reveal h1 {
+      font-size: 2.2em;
+      border-bottom: 4px solid var(--stanford-cardinal);
+      padding-bottom: 0.3em;
+      display: inline-block;
+    }
+
+    .reveal h2 {
+      font-size: 1.6em;
+      border-right: 5px solid var(--stanford-cardinal);
+      padding-right: 0.5em;
+      margin-bottom: 0.8em;
+    }
+
+    .reveal h3 {
+      font-size: 1.2em;
+      color: var(--mit-red);
+    }
+
+    .reveal .subtitle {
+      font-size: 0.55em;
+      color: var(--mit-gray);
+      font-weight: 400;
+      margin-top: 0.5em;
+    }
+
+    .reveal .university-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2em;
+      margin-top: 2em;
+      font-size: 0.45em;
+      color: var(--mit-gray);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .reveal .university-badge span {
+      padding: 0.3em 1em;
+      border: 1px solid #ddd;
+      border-radius: 2px;
+    }
+
+    .reveal pre {
+      direction: ltr;
+      text-align: left;
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      font-size: 0.52em;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+      border-radius: 8px;
+      width: 100%;
+    }
+
+    .reveal pre code {
+      max-height: 480px;
+      padding: 1.2em !important;
+      background: var(--code-bg) !important;
+      color: #cdd6f4;
+      border-radius: 8px;
+      line-height: 1.5;
+    }
+
+    .reveal code {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--stanford-cardinal);
+      background: #f0f0f0;
+      padding: 0.1em 0.3em;
+      border-radius: 3px;
+    }
+
+    .reveal pre code {
+      color: #cdd6f4;
+      background: var(--code-bg) !important;
+    }
+
+    .reveal table {
+      font-size: 0.65em;
+      margin: 0 auto;
+      border-collapse: collapse;
+    }
+
+    .reveal table th {
+      background: var(--navy);
+      color: white;
+      padding: 0.6em 1.2em;
+      font-weight: 600;
+    }
+
+    .reveal table td {
+      padding: 0.5em 1em;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .reveal table tr:nth-child(even) {
+      background: #f5f5f5;
+    }
+
+    .reveal ul, .reveal ol {
+      font-size: 0.85em;
+      line-height: 1.8;
+    }
+
+    .reveal li {
+      margin-bottom: 0.3em;
+    }
+
+    .reveal .highlight-box {
+      background: linear-gradient(135deg, #fff5f5 0%, #fff 100%);
+      border-right: 4px solid var(--stanford-cardinal);
+      padding: 0.8em 1.2em;
+      margin: 0.8em 0;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.8em;
+    }
+
+    .reveal .info-box {
+      background: linear-gradient(135deg, #f0f7ff 0%, #fff 100%);
+      border-right: 4px solid var(--cisco-blue);
+      padding: 0.8em 1.2em;
+      margin: 0.8em 0;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.8em;
+    }
+
+    .reveal .two-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5em;
+      align-items: start;
+    }
+
+    .reveal .complexity {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--navy);
+      font-weight: 500;
+    }
+
+    .reveal .slide-number {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      color: var(--mit-gray);
+    }
+
+    .reveal .footer-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--stanford-cardinal), var(--navy), var(--cisco-blue));
+    }
+
+  /* Title slide */
+    .title-slide {
+      text-align: center !important;
+    }
+
+    .title-slide h1 {
+      border: none;
+      font-size: 2.4em;
+      color: var(--navy);
+    }
+
+    .title-slide .course-code {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--stanford-cardinal);
+      font-size: 0.5em;
+      letter-spacing: 0.2em;
+      margin-bottom: 0.5em;
+    }
+
+    .title-slide .instructor {
+      font-size: 0.5em;
+      color: var(--mit-gray);
+      margin-top: 1.5em;
+    }
+
+    /* Section slides */
+    .section-slide {
+      background: linear-gradient(135deg, var(--navy) 0%, #1a3a5c 100%) !important;
+      color: white !important;
+      text-align: center !important;
+    }
+
+    .section-slide h2 {
+      color: white !important;
+      border: none !important;
+      font-size: 2em;
+    }
+
+    .section-slide p {
+      color: var(--gold);
+      font-size: 0.7em;
+    }
+
+    /* Memory diagram */
+    .memory-grid {
+      display: flex;
+      gap: 0;
+      justify-content: center;
+      direction: ltr;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.55em;
+      margin: 1em 0;
+    }
+
+    .memory-cell {
+      border: 2px solid var(--navy);
+      padding: 0.8em 1.2em;
+      text-align: center;
+      min-width: 60px;
+    }
+
+    .memory-cell .index {
+      font-size: 0.7em;
+      color: var(--mit-gray);
+      display: block;
+      margin-bottom: 0.3em;
+    }
+
+    .memory-cell .value {
+      font-size: 1.2em;
+      font-weight: bold;
+      color: var(--stanford-cardinal);
+    }
+
+    .memory-address {
+      font-size: 0.5em;
+      color: var(--cisco-blue);
+      display: block;
+      margin-top: 0.3em;
+    }
+
+    .kw { color: #cba6f7; }
+    .type { color: #89b4fa; }
+    .num { color: #fab387; }
+    .str { color: #a6e3a1; }
+    .com { color: #6c7086; font-style: italic; }
+    .fn { color: #89dceb; }
+  </style>
+</head>
+<body>
+  <div class="footer-bar"></div>
+  <div class="reveal">
+    <div class="slides">
+
+      <!-- ═══════════════════════════════════════ -->
+      <!-- TITLE SLIDE -->
+      <!-- ═══════════════════════════════════════ -->
+      <section class="title-slide">
+        <p class="course-code">CS 201 — DATA STRUCTURES &amp; ALGORITHMS</p>
+        <h1>هياكل البيانات<br>في لغة C++</h1>
+        <p class="subtitle">المحاضرة الأولى: مقدمة في هياكل البيانات والمصفوفات</p>
+        <p class="instructor">المستوى الثاني — علوم الحاسوب</p>
+        <div class="university-badge">
+          <span>Stanford Style</span>
+          <span>MIT OpenCourseWare</span>
+          <span>Cisco Academy</span>
+        </div>
+      </section>
+
+      <!-- ═══════════════════════════════════════ -->
+      <!-- AGENDA -->
+      <!-- ═══════════════════════════════════════ -->
+      <section>
+        <h2>محتوى المحاضرة</h2>
+        <ol>
+          <li>ما هي هياكل البيانات ولماذا ندرسها؟</li>
+          <li>تصنيف هياكل البيانات</li>
+          <li>تعقيد الخوارزميات — مقدمة سريعة</li>
+          <li>المصفوفات (Arrays) في C++</li>
+          <li>العمليات على المصفوفات</li>
+          <li>المصفوفات ثنائية الأبعاد</li>
+          <li>تمارين وتطبيقات</li>
+        </ol>
+        <div class="info-box">
+          <strong>ملاحظة:</strong> هذه المحاضرة تُبنى عليها بقية المقرر — المكدسات، الطوابير، القوائم المترابطة، الأشجار، والرسوم البيانية.
+        </div>
+      </section>
+
+      <!-- ═══════════════════════════════════════ -->
+      <!-- SECTION: INTRODUCTION -->
+      <!-- ═══════════════════════════════════════ -->
+      <section class="section-slide">
+        <h2>الجزء الأول</h2>
+        <p>مقدمة في هياكل البيانات</p>
+      </section>
+
+      <!-- WHAT IS DATA -->
+      <section>
+        <h2>ما هي البيانات؟</h2>
+        <div class="highlight-box">
+          <strong>البيانات (Data):</strong> حقائق خام وغير منظمة — أرقام، نصوص، صور، إشارات.
+        </div>
+        <div class="highlight-box">
+          <strong>المعلومات (Information):</strong> بيانات منظمة ومُفسَّرة لها معنى وسياق.
+        </div>
+        <p style="font-size:0.75em; margin-top:1em;">
+          مثال: <code>25, 30, 18, 42</code> → بيانات خام<br>
+          <code>درجات 4 طلاب: أحمد=25، سارة=30، علي=18، نور=42</code> → معلومات
+        </p>
+      </section>
+
+      <!-- WHAT IS DATA STRUCTURE -->
+      <section>
+        <h2>ما هي هياكل البيانات؟</h2>
+        <div class="highlight-box">
+          <strong>هيكل البيانات (Data Structure)</strong> هو طريقة منظمة لتخزين البيانات في الذاكرة
+          وترتيبها بحيث يمكن <em>الوصول إليها ومعالجتها بكفاءة</em>.
+        </div>
+        <ul>
+          <li>تحدد <strong>كيف</strong> تُخزَّن العناصر في الذاكرة</li>
+          <li>تحدد <strong>العلاقات</strong> بين العناصر</li>
+          <li>تحدد <strong>العمليات</strong> المسموحة (إضافة، حذف، بحث...)</li>
+        </ul>
+        <p style="font-size:0.7em; color:var(--mit-gray);">
+          "Bad programmers worry about the code. Good programmers worry about data structures." — Rob Pike
+        </p>
+      </section>
+
+      <!-- WHY STUDY -->
+      <section>
+        <h2>لماذا ندرس هياكل البيانات؟</h2>
+        <div class="two-columns">
+          <div>
+            <h3>في البرمجة</h3>
+            <ul>
+              <li>اختيار الهيكل المناسب يُسرّع البرنامج بآلاف المرات</li>
+              <li>يُقلّل استهلاك الذاكرة</li>
+              <li>يجعل الكود أوضح وأسهل صيانة</li>
+            </ul>
+          </div>
+          <div>
+            <h3>في الواقع</h3>
+            <ul>
+              <li>محركات البحث (Google)</li>
+              <li>شبكات التواصل (Facebook Graph)</li>
+              <li>أنظمة GPS والملاحة</li>
+              <li>قواعد البيانات والتخزين</li>
+              <li>الذكاء الاصطناعي والتعلم الآلي</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- DS vs ADT -->
+      <section>
+        <h2>هيكل البيانات مقابل النوع المجرد</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>المفهوم</th>
+              <th>التعريف</th>
+              <th>مثال</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>ADT</strong><br>Abstract Data Type</td>
+              <td>الواجهة المنطقية — <em>ماذا</em> يفعل</td>
+              <td>Stack: push(), pop(), top()</td>
+            </tr>
+            <tr>
+              <td><strong>DS</strong><br>Data Structure</td>
+              <td>التنفيذ الفعلي — <em>كيف</em> يُنفَّذ</td>
+              <td>Array, Linked List, Tree</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="info-box">
+          مثال: الـ <strong>Stack</strong> ADT يمكن تنفيذه بمصفوفة أو بقائمة مترابطة — نفس الواجهة، أداء مختلف.
+        </div>
+      </section>
+
+      <!-- CLASSIFICATION -->
+      <section>
+        <h2>تصنيف هياكل البيانات</h2>
+        <div class="two-columns">
+          <div>
+            <h3>حسب التنظيم</h3>
+            <ul>
+              <li><strong>خطية:</strong> Array, Linked List, Stack, Queue</li>
+              <li><strong>غير خطية:</strong> Tree, Graph, Heap</li>
+            </ul>
+            <h3>حسب الذاكرة</h3>
+            <ul>
+              <li><strong>ثابتة:</strong> Array (حجم ثابت)</li>
+              <li><strong>ديناميكية:</strong> Linked List, Vector</li>
+            </ul>
+          </div>
+          <div>
+            <h3>حسب الوصول</h3>
+            <ul>
+              <li><strong>عشوائي:</strong> Array — O(1)</li>
+              <li><strong>تسلسلي:</strong> Linked List — O(n)</li>
+              <li><strong>هرمي:</strong> Tree — O(log n)</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- COURSE ROADMAP -->
+      <section>
+        <h2>خارطة المقرر</h2>
+        <table>
+          <thead>
+            <tr><th>#</th><th>الموضوع</th><th>الهيكل</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>المصفوفات والعمليات</td><td>Array</td></tr>
+            <tr><td>2</td><td>المكدسات</td><td>Stack</td></tr>
+            <tr><td>3</td><td>الطوابير</td><td>Queue, Deque</td></tr>
+            <tr><td>4</td><td>القوائم المترابطة</td><td>Singly / Doubly LL</td></tr>
+            <tr><td>5</td><td>الأشجار الثنائية</td><td>BST, AVL</td></tr>
+            <tr><td>6</td><td>أشجار البحث</td><td>B-Tree, Heap</td></tr>
+            <tr><td>7</td><td>الرسوم البيانية</td><td>Graph, BFS, DFS</td></tr>
+            <tr><td>8</td><td>الخوارزميات</td><td>Sort, Search</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- COMPLEXITY INTRO -->
+      <section>
+        <h2>تعقيد الخوارزميات — Big-O</h2>
+        <p style="font-size:0.8em;">نقيس <strong>كفاءة</strong> الخوارزمية بعدد العمليات الأساسية مقابل حجم المدخلات <em>n</em>:</p>
+        <table>
+          <thead>
+            <tr><th>الترميز</th><th>الاسم</th><th>مثال</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="complexity">O(1)</td><td>ثابت</td><td>الوصول لعنصر مصفوفة arr[i]</td></tr>
+            <tr><td class="complexity">O(log n)</td><td>لوغاريتمي</td><td>البحث الثنائي</td></tr>
+            <tr><td class="complexity">O(n)</td><td>خطي</td><td>البحث الخطي، اجتياز مصفوفة</td></tr>
+            <tr><td class="complexity">O(n log n)</td><td>خطي-لوغاريتمي</td><td>Merge Sort, Quick Sort</td></tr>
+            <tr><td class="complexity">O(n²)</td><td>تربيعي</td><td>Bubble Sort, Nested Loops</td></tr>
+            <tr><td class="complexity">O(2ⁿ)</td><td>أسي</td><td>حلول القوة الغاشمة</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- ═══════════════════════════════════════ -->
+      <!-- SECTION: ARRAYS -->
+      <!-- ═══════════════════════════════════════ -->
+      <section class="section-slide">
+        <h2>الجزء الثاني</h2>
+        <p>المصفوفات (Arrays) في C++</p>
+      </section>
+
+      <!-- WHAT IS ARRAY -->
+      <section>
+        <h2>ما هي المصفوفة؟</h2>
+        <div class="highlight-box">
+          <strong>المصفوفة (Array)</strong> هي هيكل بيانات خطي يخزّن عناصر من <em>نفس النوع</em>
+          في مواقع متجاورة في الذاكرة، يُصل إليها عبر <strong>فهرس (Index)</strong> يبدأ من 0.
+        </div>
+        <ul>
+          <li>حجم ثابت يُحدَّد عند الإنشاء</li>
+          <li>وصول عشوائي بزمن <span class="complexity">O(1)</span></li>
+          <li>أبسط وأهم هيكل بيانات في البرمجة</li>
+        </ul>
+      </section>
+
+      <!-- ARRAY DECLARATION -->
+      <section>
+        <h2>تعريف المصفوفة في C++</h2>
+        <pre><code class="language-cpp"><span class="com">// 1. تعريف مع حجم فقط (قيم عشوائية)</span>
+<span class="type">int</span> arr[<span class="num">5</span>];
+
+<span class="com">// 2. تعريف مع تهيئة</span>
+<span class="type">int</span> scores[<span class="num">5</span>] = {<span class="num">90</span>, <span class="num">85</span>, <span class="num">78</span>, <span class="num">92</span>, <span class="num">88</span>};
+
+<span class="com">// 3. تهيئة جزئية (الباقي = 0)</span>
+<span class="type">int</span> nums[<span class="num">5</span>] = {<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>};  <span class="com">// {1, 2, 3, 0, 0}</span>
+
+<span class="com">// 4. الاستدلال التلقائي على الحجم</span>
+<span class="type">int</span> data[] = {<span class="num">10</span>, <span class="num">20</span>, <span class="num">30</span>};  <span class="com">// حجم = 3</span>
+
+<span class="com">// 5. مصفوفة ثنائية الأبعاد</span>
+<span class="type">int</span> matrix[<span class="num">3</span>][<span class="num">4</span>];  <span class="com">// 3 صفوف × 4 أعمدة</span></code></pre>
+      </section>
+
+      <!-- MEMORY LAYOUT -->
+      <section>
+        <h2>ترتيب المصفوفة في الذاكرة</h2>
+        <p style="font-size:0.75em;">العناصر تُخزَّن بشكل <strong>متتالي (Contiguous)</strong> في الذاكرة:</p>
+        <pre><code class="language-cpp"><span class="type">int</span> arr[<span class="num">5</span>] = {<span class="num">10</span>, <span class="num">20</span>, <span class="num">30</span>, <span class="num">40</span>, <span class="num">50</span>};</code></pre>
+        <div class="memory-grid">
+          <div class="memory-cell">
+            <span class="index">arr[0]</span>
+            <span class="value">10</span>
+            <span class="memory-address">0x1000</span>
+          </div>
+          <div class="memory-cell">
+            <span class="index">arr[1]</span>
+            <span class="value">20</span>
+            <span class="memory-address">0x1004</span>
+          </div>
+          <div class="memory-cell">
+            <span class="index">arr[2]</span>
+            <span class="value">30</span>
+            <span class="memory-address">0x1008</span>
+          </div>
+          <div class="memory-cell">
+            <span class="index">arr[3]</span>
+            <span class="value">40</span>
+            <span class="memory-address">0x100C</span>
+          </div>
+          <div class="memory-cell">
+            <span class="index">arr[4]</span>
+            <span class="value">50</span>
+            <span class="memory-address">0x1010</span>
+          </div>
+        </div>
+        <div class="info-box">
+          عنوان العنصر: <code>base_address + index × sizeof(type)</code><br>
+          لذلك الوصول لأي عنصر يتم بزمن ثابت <span class="complexity">O(1)</span>
+        </div>
+      </section>
+
+      <!-- ACCESSING ELEMENTS -->
+      <section>
+        <h2>الوصول للعناصر والتعديل</h2>
+        <pre><code class="language-cpp"><span class="kw">#include</span> <span class="str">&lt;iostream&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="type">int</span> <span class="fn">main</span>() {
+    <span class="type">int</span> arr[<span class="num">5</span>] = {<span class="num">10</span>, <span class="num">20</span>, <span class="num">30</span>, <span class="num">40</span>, <span class="num">50</span>};
+
+    <span class="com">// قراءة عنصر</span>
+    cout &lt;&lt; arr[<span class="num">2</span>] &lt;&lt; endl;  <span class="com">// 30</span>
+
+    <span class="com">// تعديل عنصر</span>
+    arr[<span class="num">2</span>] = <span class="num">99</span>;
+
+    <span class="com">// اجتياز المصفوفة</span>
+    <span class="kw">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i &lt; <span class="num">5</span>; i++) {
+        cout &lt;&lt; arr[i] &lt;&lt; <span class="str">" "</span>;
+    }
+    <span class="com">// Output: 10 20 99 40 50</span>
+
+    <span class="kw">return</span> <span class="num">0</span>;
+}</code></pre>
+      </section>
+
+      <!-- ARRAY SIZE -->
+      <section>
+        <h2>حجم المصفوفة</h2>
+        <pre><code class="language-cpp"><span class="type">int</span> arr[] = {<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>};
+
+<span class="com">// طريقة 1: sizeof</span>
+<span class="type">int</span> n = <span class="kw">sizeof</span>(arr) / <span class="kw">sizeof</span>(arr[<span class="num">0</span>]);  <span class="com">// = 5</span>
+
+<span class="com">// طريقة 2: range-based for (C++11)</span>
+<span class="kw">for</span> (<span class="type">int</span> x : arr) {
+    cout &lt;&lt; x &lt;&lt; <span class="str">" "</span>;
+}
+
+<span class="com">// طريقة 3: std::size (C++17)</span>
+<span class="type">int</span> size = std::<span class="fn">size</span>(arr);</code></pre>
+        <div class="highlight-box">
+          <strong>تحذير:</strong> عند تمرير مصفوفة كمعامل لدالة، تتحول إلى مؤشر ويفقد <code>sizeof</code> معناه!
+          الحل: مرّر الحجم كمعامل منفصل أو استخدم <code>std::array</code> / <code>std::vector</code>.
+        </div>
+      </section>
+
+      <!-- ═══════════════════════════════════════ -->
+      <!-- SECTION: OPERATIONS -->
+      <!-- ═══════════════════════════════════════ -->
+      <section class="section-slide">
+        <h2>الجزء الثالث</h2>
+        <p>العمليات على المصفوفات</p>
+      </section>
+
+      <!-- TRAVERSAL -->
+      <section>
+        <h2>1. الاجتياز (Traversal)</h2>
+        <p style="font-size:0.75em;">زيارة كل عنصر مرة واحدة — تعقيد <span class="complexity">O(n)</span></p>
+        <pre><code class="language-cpp"><span class="com">// اجتياز أمامي</span>
+<span class="kw">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i &lt; n; i++)
+    cout &lt;&lt; arr[i] &lt;&lt; <span class="str">" "</span>;
+
+<span class="com">// اجتياز عكسي</span>
+<span class="kw">for</span> (<span class="type">int</span> i = n - <span class="num">1</span>; i &gt;= <span class="num">0</span>; i--)
+    cout &lt;&lt; arr[i] &lt;&lt; <span class="str">" "</span>;
+
+<span class="com">// حساب المجموع والمتوسط</span>
+<span class="type">int</span> sum = <span class="num">0</span>;
+<span class="kw">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i &lt; n; i++)
+    sum += arr[i];
+<span class="type">double</span> avg = (<span class="type">double</span>)sum / n;</code></pre>
+      </section>
+
+      <!-- SEARCH -->
+      <section>
+        <h2>2. البحث (Search)</h2>
+        <div class="two-columns">
+          <div>
+            <h3>البحث الخطي — O(n)</h3>
+            <pre><code class="language-cpp"><span class="type">int</span> <span class="fn">linearSearch</span>(
+    <span class="type">int</span> arr[], <span class="type">int</span> n,
+    <span class="type">int</span> key) {
+  <span class="kw">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i &lt; n; i++)
+    <span class="kw">if</span> (arr[i] == key)
+      <span class="kw">return</span> i;
+  <span class="kw">return</span> -<span class="num">1</span>;
+}</code></pre>
+          </div>
+          <div>
+            <h3>البحث الثنائي — O(log n)</h3>
+            <pre><code class="language-cpp"><span class="com">// يتطلب مصفوفة مرتبة!</span>
+<span class="type">int</span> <span class="fn">binarySearch</span>(
+    <span class="type">int</span> arr[], <span class="type">int</span> n,
+    <span class="type">int</span> key) {
+  <span class="type">int</span> lo=<span class="num">0</span>, hi=n-<span class="num">1</span>;
+  <span class="kw">while</span> (lo &lt;= hi) {
+    <span class="type">int</span> mid = lo+(hi-lo)/<span class="num">2</span>;
+  <span class="kw">if</span> (arr[mid]==key) <span class="kw">return</span> mid;
+  <span class="kw">if</span> (arr[mid]&lt;key) lo=mid+<span class="num">1</span>;
+  <span class="kw">else</span> hi=mid-<span class="num">1</span>;
+  }
+  <span class="kw">return</span> -<span class="num">1</span>;
+}</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- INSERTION -->
+      <section>
+        <h2>3. الإدراج (Insertion)</h2>
+        <p style="font-size:0.75em;">إدراج عنصر في موقع معيّن — يتطلب إزاحة العناصر — تعقيد <span class="complexity">O(n)</span></p>
+        <pre><code class="language-cpp"><span class="com">// إدراج القيمة 25 في الموضع 2</span>
+<span class="com">// قبل: {10, 20, 30, 40, 50}</span>
+<span class="com">// بعد:  {10, 20, 25, 30, 40}  (فقدنا 50 لأن الحجم ثابت!)</span>
+
+<span class="type">void</span> <span class="fn">insertAt</span>(<span class="type">int</span> arr[], <span class="type">int</span>&amp; n, <span class="type">int</span> pos, <span class="type">int</span> val) {
+    <span class="kw">if</span> (n &gt;= MAX_SIZE) <span class="kw">return</span>;  <span class="com">// مصفوفة ممتلئة</span>
+    <span class="kw">for</span> (<span class="type">int</span> i = n; i &gt; pos; i--)
+        arr[i] = arr[i - <span class="num">1</span>];   <span class="com">// إزاحة لليمين</span>
+    arr[pos] = val;
+    n++;
+}</code></pre>
+        <div class="memory-grid">
+          <div class="memory-cell"><span class="index">0</span><span class="value">10</span></div>
+          <div class="memory-cell"><span class="index">1</span><span class="value">20</span></div>
+          <div class="memory-cell" style="border-color:var(--stanford-cardinal);background:#fff5f5;"><span class="index">2</span><span class="value">25</span></div>
+          <div class="memory-cell"><span class="index">3</span><span class="value">30</span></div>
+          <div class="memory-cell"><span class="index">4</span><span class="value">40</span></div>
+        </div>
+      </section>
+
+      <!-- DELETION -->
+      <section>
+        <h2>4. الحذف (Deletion)</h2>
+        <p style="font-size:0.75em;">حذف عنصر من موقع معيّن — إزاحة العناصر لليسار — تعقيد <span class="complexity">O(n)</span></p>
+        <pre><code class="language-cpp"><span class="com">// حذف العنصر في الموضع 2</span>
+<span class="com">// قبل: {10, 20, 30, 40, 50}</span>
+<span class="com">// بعد:  {10, 20, 40, 50}</span>
+
+<span class="type">void</span> <span class="fn">deleteAt</span>(<span class="type">int</span> arr[], <span class="type">int</span>&amp; n, <span class="type">int</span> pos) {
+    <span class="kw">if</span> (pos &lt; <span class="num">0</span> || pos &gt;= n) <span class="kw">return</span>;
+    <span class="kw">for</span> (<span class="type">int</span> i = pos; i &lt; n - <span class="num">1</span>; i++)
+        arr[i] = arr[i + <span class="num">1</span>];   <span class="com">// إزاحة لليسار</span>
+    n--;
+}
+
+<span class="com">// حذف بقيمة معينة</span>
+<span class="type">void</span> <span class="fn">deleteValue</span>(<span class="type">int</span> arr[], <span class="type">int</span>&amp; n, <span class="type">int</span> val) {
+    <span class="type">int</span> pos = <span class="fn">linearSearch</span>(arr, n, val);
+    <span class="kw">if</span> (pos != -<span class="num">1</span>) <span class="fn">deleteAt</span>(arr, n, pos);
+}</code></pre>
+      </section>
+
+      <!-- SORTING -->
+      <section>
+        <h2>5. الترتيب (Sorting)</h2>
+        <div class="two-columns">
+          <div>
+            <h3>Bubble Sort — O(n²)</h3>
+            <pre><code class="language-cpp"><span class="type">void</span> <span class="fn">bubbleSort</span>(
+    <span class="type">int</span> arr[], <span class="type">int</span> n) {
+  <span class="kw">for</span> (<span class="type">int</span> i=<span class="num">0</span>; i&lt;n-<span class="num">1</span>; i++)
+    <span class="kw">for</span> (<span class="type">int</span> j=<span class="num">0</span>; j&lt;n-i-<span class="num">1</span>; j++)
+      <span class="kw">if</span> (arr[j]&gt;arr[j+<span class="num">1</span>])
+        <span class="fn">swap</span>(arr[j],arr[j+<span class="num">1</span>]);
+}</code></pre>
+          </div>
+          <div>
+            <h3>Selection Sort — O(n²)</h3>
+            <pre><code class="language-cpp"><span class="type">void</span> <span class="fn">selectionSort</span>(
+    <span class="type">int</span> arr[], <span class="type">int</span> n) {
+  <span class="kw">for</span> (<span class="type">int</span> i=<span class="num">0</span>; i&lt;n-<span class="num">1</span>; i++) {
+    <span class="type">int</span> minIdx = i;
+    <span class="kw">for</span> (<span class="type">int</span> j=i+<span class="num">1</span>; j&lt;n; j++)
+      <span class="kw">if</span> (arr[j]&lt;arr[minIdx])
+        minIdx = j;
+    <span class="fn">swap</span>(arr[i],arr[minIdx]);
+  }
+}</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- OPERATIONS SUMMARY -->
+      <section>
+        <h2>ملخص عمليات المصفوفة</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>العملية</th>
+              <th>الوصف</th>
+              <th>التعقيد الزمني</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>الوصول (Access)</td><td>arr[i]</td><td class="complexity">O(1)</td></tr>
+            <tr><td>البحث (Search)</td><td>بحث خطي</td><td class="complexity">O(n)</td></tr>
+            <tr><td>البحث الثنائي</td><td>مصفوفة مرتبة</td><td class="complexity">O(log n)</td></tr>
+            <tr><td>الإدراج (Insert)</td><td>في موقع معيّن</td><td class="complexity">O(n)</td></tr>
+            <tr><td>الحذف (Delete)</td><td>من موقع معيّن</td><td class="complexity">O(n)</td></tr>
+            <tr><td>الاجتياز (Traverse)</td><td>زيارة كل العناصر</td><td class="complexity">O(n)</td></tr>
+            <tr><td>الترتيب (Sort)</td><td>Bubble / Selection</td><td class="complexity">O(n²)</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 2D ARRAYS -->
+      <section>
+        <h2>المصفوفات ثنائية الأبعاد</h2>
+        <pre><code class="language-cpp"><span class="type">int</span> matrix[<span class="num">3</span>][<span class="num">4</span>] = {
+    {<span class="num">1</span>,  <span class="num">2</span>,  <span class="num">3</span>,  <span class="num">4</span>},
+    {<span class="num">5</span>,  <span class="num">6</span>,  <span class="num">7</span>,  <span class="num">8</span>},
+    {<span class="num">9</span>, <span class="num">10</span>, <span class="num">11</span>, <span class="num">12</span>}
+};
+
+<span class="com">// الوصول: matrix[صف][عمود]</span>
+cout &lt;&lt; matrix[<span class="num">1</span>][<span class="num">2</span>] &lt;&lt; endl;  <span class="com">// 7</span>
+
+<span class="com">// اجتياز كامل</span>
+<span class="kw">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i &lt; <span class="num">3</span>; i++) {
+    <span class="kw">for</span> (<span class="type">int</span> j = <span class="num">0</span>; j &lt; <span class="num">4</span>; j++)
+        cout &lt;&lt; matrix[i][j] &lt;&lt; <span class="str">"\t"</span>;
+    cout &lt;&lt; endl;
+}</code></pre>
+        <div class="info-box">
+          تُخزَّن في الذاكرة <strong>صفاً بصف (Row-Major)</strong>: العنصر matrix[i][j] يقع في الموضع <code>i × cols + j</code>
+        </div>
+      </section>
+
+      <!-- ARRAY vs VECTOR -->
+      <section>
+        <h2>Array vs std::vector</h2>
+        <table>
+          <thead>
+            <tr><th>الميزة</th><th>Array (C-style)</th><th>std::vector</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>الحجم</td><td>ثابت عند التعريف</td><td>ديناميكي (قابل للتوسيع)</td></tr>
+            <tr><td>الذاكرة</td><td>Stack (عادةً)</td><td>Heap</td></tr>
+            <tr><td>الأمان</td><td>لا فحص حدود</td><td>at() يفحص الحدود</td></tr>
+            <tr><td>الدوال</td><td>لا دوال مدمجة</td><td>push_back, pop_back, size...</td></tr>
+            <tr><td>التمرير</td><td>يتحول لمؤشر</td><td>يمكن تمريره بأمان</td></tr>
+            <tr><td>الاستخدام</td><td>حجم معروف ومحدود</td><td>الخيار الأفضل غالباً</td></tr>
+          </tbody>
+        </table>
+        <pre><code class="language-cpp"><span class="kw">#include</span> <span class="str">&lt;vector&gt;</span>
+vector&lt;<span class="type">int</span>&gt; v = {<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>};
+v.<span class="fn">push_back</span>(<span class="num">4</span>);       <span class="com">// {1, 2, 3, 4}</span>
+cout &lt;&lt; v.<span class="fn">size</span>();     <span class="com">// 4</span></code></pre>
+      </section>
+
+      <!-- COMMON MISTAKES -->
+      <section>
+        <h2>أخطاء شائعة يجب تجنبها</h2>
+        <ol>
+          <li><strong>تجاوز الحدود (Buffer Overflow):</strong>
+            <code>arr[5]</code> في مصفوفة حجمها 5 — الفهارس 0 إلى 4 فقط!</li>
+          <li><strong>عدم تهيئة المصفوفة:</strong> قيم عشوائية من الذاكرة</li>
+          <li><strong>نسيان أن الفهرس يبدأ من 0</strong></li>
+          <li><strong>تمرير مصفوفة لدالة بدون الحجم:</strong> sizeof يعطي حجم المؤشر!</li>
+          <li><strong>مقارنة المصفوفات بـ ==</strong> — تقارن العناوين لا المحتوى</li>
+          <li><strong>البحث الثنائي في مصفوفة غير مرتبة</strong></li>
+        </ol>
+      </section>
+
+      <!-- PRACTICE -->
+      <section>
+        <h2>تمارين للتطبيق</h2>
+        <ol style="font-size:0.8em;">
+          <li>اكتب برنامجاً يقرأ <em>n</em> عدداً ويحسب المجموع والمتوسط والأكبر والأصغر</li>
+          <li>اعكس مصفوفة بدون مصفوفة مساعدة (In-place reversal)</li>
+          <li>ابحث عن العنصر الثاني الأكبر في مصفوفة</li>
+          <li>احذف كل التكرارات من مصفوفة مرتبة</li>
+          <li>اجمع مصفوفتين مرتبتين في مصفوفة ثالثة مرتبة (Merge)</li>
+          <li>تحقق إن كانت المصفوفة Palindrome</li>
+          <li>اعثر على العنصر الذي يظهر أكثر من n/2 مرة (Majority Element)</li>
+        </ol>
+      </section>
+
+      <!-- PRACTICE SOLUTION HINT -->
+      <section>
+        <h2>حل تمرين: عكس المصفوفة</h2>
+        <pre><code class="language-cpp"><span class="type">void</span> <span class="fn">reverseArray</span>(<span class="type">int</span> arr[], <span class="type">int</span> n) {
+    <span class="type">int</span> start = <span class="num">0</span>, end = n - <span class="num">1</span>;
+    <span class="kw">while</span> (start &lt; end) {
+        <span class="fn">swap</span>(arr[start], arr[end]);
+        start++;
+        end--;
+    }
+}
+
+<span class="com">// مثال: {1, 2, 3, 4, 5} → {5, 4, 3, 2, 1}</span>
+<span class="com">// تعقيد زمني: O(n)  |  تعقيد مكاني: O(1)</span></code></pre>
+        <div class="memory-grid">
+          <div class="memory-cell"><span class="value">5</span></div>
+          <div class="memory-cell"><span class="value">4</span></div>
+          <div class="memory-cell"><span class="value">3</span></div>
+          <div class="memory-cell"><span class="value">2</span></div>
+          <div class="memory-cell"><span class="value">1</span></div>
+        </div>
+      </section>
+
+      <!-- SUMMARY -->
+      <section>
+        <h2>ملخص المحاضرة</h2>
+        <ul>
+          <li>هياكل البيانات تنظّم البيانات لمعالجة فعّالة</li>
+          <li>المصفوفة أبسط هيكل — عناصر متجاورة، وصول <span class="complexity">O(1)</span></li>
+          <li>العمليات الأساسية: اجتياز، بحث، إدراج، حذف، ترتيب</li>
+          <li>الإدراج والحذف مكلفان <span class="complexity">O(n)</span> بسبب الإزاحة</li>
+          <li>المصفوفات ثنائية الأبعاد = مصفوفة من المصفوفات</li>
+          <li>استخدم <code>std::vector</code> عندما تحتاج حجماً ديناميكياً</li>
+        </ul>
+        <div class="highlight-box">
+          <strong>المحاضرة القادمة:</strong> المكدسات (Stacks) — LIFO — وتطبيقاتها
+        </div>
+      </section>
+
+      <!-- REFERENCES -->
+      <section>
+        <h2>مراجع ومصادر</h2>
+        <ul style="font-size:0.75em;">
+          <li>Stanford CS106B — Programming Abstractions in C++</li>
+          <li>MIT 6.006 — Introduction to Algorithms</li>
+          <li>Cisco Networking Academy — PC Hardware &amp; Software</li>
+          <li>CLRS — Introduction to Algorithms (Cormen et al.)</li>
+          <li>cppreference.com — C++ Arrays &amp; std::vector</li>
+          <li>GeeksforGeeks — Data Structures Tutorial</li>
+        </ul>
+        <div class="info-box" style="text-align:center; margin-top:1.5em;">
+          <strong>شكراً لحسن استماعكم</strong><br>
+          <span style="font-size:0.85em;">أسئلة؟</span>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+  <script>
+    Reveal.initialize({
+      hash: true,
+      slideNumber: 'c/t',
+      transition: 'slide',
+      transitionSpeed: 'default',
+      backgroundTransition: 'fade',
+      center: true,
+      width: 1280,
+      height: 720,
+      margin: 0.08,
+      rtl: true,
+      keyboard: true,
+      overview: true,
+      touch: true,
+      progress: true,
+      controls: true,
+      controlsTutorial: true,
+    });
+  </script>
+</body>
+</html>
