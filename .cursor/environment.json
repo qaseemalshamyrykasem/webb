@@ -1,0 +1,4 @@
+{
+  "name": "Java OOP Obsidian Vault Generator",
+  "install": "python3 --version && python3 -m py_compile generate_vault.py enhance_vault.py && rm -rf __pycache__"
+}
